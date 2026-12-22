@@ -5,6 +5,7 @@ import (
 	"bufio"
 	"errors"
 	"fmt"
+	"maps"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -36,7 +37,7 @@ func init() {
 	pflag.Parse()
 }
 
-func die(msg string, args ...interface{}) {
+func die(msg string, args ...any) {
 	if !strings.HasSuffix(msg, "\\n") {
 		msg += "\n"
 	}
@@ -513,9 +514,7 @@ func main() {
 
 	funcMap := sprig.GenericFuncMap()
 
-	for i, m := range helperFuncs {
-		funcMap[i] = m
-	}
+	maps.Copy(funcMap, helperFuncs)
 
 	templ, err := template.New("").Funcs(funcMap).Parse(string(buf))
 
