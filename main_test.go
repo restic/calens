@@ -1,7 +1,6 @@
 package main
 
 import (
-	"io/ioutil"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -150,12 +149,14 @@ https://forum.restic.net/t/getting-last-successful-backup-time/531
 
 	for _, test := range tests {
 		t.Run("", func(t *testing.T) {
-			f, err := ioutil.TempFile("", "calens-test-")
+			f, err := os.CreateTemp("", "calens-test-")
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			defer os.Remove(f.Name())
+			defer func() {
+				_ = os.Remove(f.Name())
+			}()
 
 			_, err = f.Write([]byte(test.Data))
 			if err != nil {

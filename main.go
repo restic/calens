@@ -1,10 +1,10 @@
+// Command calens generates the changelog for restic releases.
 package main
 
 import (
 	"bufio"
 	"errors"
 	"fmt"
-	"io/ioutil"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -506,7 +506,7 @@ var helperFuncs = template.FuncMap{
 }
 
 func main() {
-	buf, err := ioutil.ReadFile(opts.TemplateFile)
+	buf, err := os.ReadFile(opts.TemplateFile)
 	if err != nil {
 		die("unable to read template from %v: %v", opts.TemplateFile, err)
 	}
