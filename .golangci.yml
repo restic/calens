@@ -1,20 +1,10 @@
-# This is the configuration for golangci-lint for the restic project.
-#
-# A sample config with all settings is here:
-# https://github.com/golangci/golangci-lint/blob/master/.golangci.example.yml
-
+version: "2"
 linters:
   # only enable the linters listed below
-  disable-all: true
+  default: none
   enable:
     # make sure all errors returned by functions are handled
     - errcheck
-
-    # show how code can be simplified
-    - gosimple
-
-    # # make sure code is formatted
-    - gofmt
 
     # examine code and report suspicious constructs, such as Printf calls whose
     # arguments do not align with the format string
@@ -26,11 +16,12 @@ linters:
     # detect when assignments to existing variables are not used
     - ineffassign
 
-    # run static analysis and find errors
+    # run static analysis and find errors (includes gosimple checks)
     - staticcheck
 
     # find unused variables, functions, structs, types, etc.
     - unused
-
-    # parse and typecheck code
-    - typecheck
+formatters:
+  enable:
+    # make sure code is formatted
+    - gofmt
