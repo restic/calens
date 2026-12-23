@@ -3,6 +3,7 @@ package main
 
 import (
 	"bufio"
+	"cmp"
 	"errors"
 	"fmt"
 	"maps"
@@ -10,7 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
-	"sort"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -63,7 +64,7 @@ func files(dir string) []string {
 		die("error closing dir: %v", err)
 	}
 
-	sort.Strings(names)
+	slices.Sort(names)
 
 	var files []string
 	for _, name := range names {
@@ -90,32 +91,23 @@ type Release struct {
 	Date    *time.Time
 }
 
-// ReleaseSlice allows sorting a slice of releases by the release date
-// with Go < 1.8
-type ReleaseSlice []Release
-
-// Len is the number of elements in the collection.
-func (s ReleaseSlice) Len() int {
-	return len(s)
-}
-
-// Less reports whether the element with
-// index i should sort before the element with index j.
-func (s ReleaseSlice) Less(i, j int) bool {
-	if s[i].Date == nil {
-		return true
+// compareReleases orders releases by date, newest first, with unreleased
+// versions (nil date) at the top. Releases with the same date are ordered
+// by version, ascending.
+func compareReleases(a, b Release) int {
+	if a.Date == nil && b.Date == nil {
+		return 0
 	}
-
-	if s[j].Date == nil {
-		return false
+	if a.Date == nil {
+		return -1
 	}
-
-	return s[j].Date.Before(*s[i].Date)
-}
-
-// Swap swaps the elements with indexes i and j.
-func (s ReleaseSlice) Swap(i, j int) {
-	s[i], s[j] = s[j], s[i]
+	if b.Date == nil {
+		return 1
+	}
+	if c := b.Date.Compare(*a.Date); c != 0 {
+		return c
+	}
+	return strings.Compare(a.Version, b.Version)
 }
 
 var versionRegex = regexp.MustCompile(`^([^_]+)(?:_(\d{4}-\d{2}-\d{2}))?$`)
@@ -183,7 +175,7 @@ func readReleases(dir string) (result []Release) {
 		result = append(result, rel)
 	}
 
-	sort.Sort(ReleaseSlice(result))
+	slices.SortFunc(result, compareReleases)
 
 	return result
 }
@@ -220,27 +212,13 @@ var EntryTypeAbbreviation = map[string]string{
 	"Enhancement": "Enh",
 }
 
-// EntrySlice allows sorting a slice of releases by the priority of the entry
-// (as defined in EntryTypePriority) with Go < 1.8
-type EntrySlice []Entry
-
-// Len is the number of elements in the collection.
-func (s EntrySlice) Len() int {
-	return len(s)
-}
-
-// Less reports whether the element with
-// index i should sort before the element with index j.
-func (s EntrySlice) Less(i, j int) bool {
-	if s[i].Type == s[j].Type {
-		return s[i].PrimaryID < s[j].PrimaryID
+// compareEntries orders entries by type priority (as defined in
+// EntryTypePriority), then by primary ID within the same type.
+func compareEntries(a, b Entry) int {
+	if a.Type == b.Type {
+		return cmp.Compare(a.PrimaryID, b.PrimaryID)
 	}
-	return EntryTypePriority[s[i].Type] < EntryTypePriority[s[j].Type]
-}
-
-// Swap swaps the elements with indexes i and j.
-func (s EntrySlice) Swap(i, j int) {
-	s[i], s[j] = s[j], s[i]
+	return cmp.Compare(EntryTypePriority[a.Type], EntryTypePriority[b.Type])
 }
 
 // Punctuation contains all the characters that are not allowed as the last character in the title.
@@ -443,7 +421,7 @@ func readEntries(versions []Release) (entries map[string][]Entry) {
 
 	// sort all entries according to priority, otherwise leave the original ordering
 	for ver, list := range entries {
-		sort.Stable(EntrySlice(list))
+		slices.SortStableFunc(list, compareEntries)
 		entries[ver] = list
 	}
 
