@@ -110,6 +110,10 @@ func (s ReleaseSlice) Less(i, j int) bool {
 		return false
 	}
 
+	if s[i].Date.Equal(*s[j].Date) {
+		return s[i].Version < s[j].Version
+	}
+
 	return s[j].Date.Before(*s[i].Date)
 }
 
