@@ -8,24 +8,28 @@ on:
   # run tests for all pull requests
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     strategy:
       matrix:
         include:
-          - go: 1.21.x
-          - go: 1.15.x
+          - go: 1.27.x
+          - go: 1.26.x
 
     name: Build Go ${{ matrix.go }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Set up Go ${{ matrix.go }}
-        uses: actions/setup-go@v4
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: ${{ matrix.go }}
 
       - name: Check out code
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Build
         run: |

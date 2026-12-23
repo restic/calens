@@ -1,7 +1,6 @@
 package main
 
 import (
-	"io/ioutil"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -17,10 +16,6 @@ func parseURL(t testing.TB, s string) *url.URL {
 		t.Fatal(err)
 	}
 	return url
-}
-
-func ptrTime(v time.Time) *time.Time {
-	return &v
 }
 
 func TestReadFile(t *testing.T) {
@@ -150,12 +145,14 @@ https://forum.restic.net/t/getting-last-successful-backup-time/531
 
 	for _, test := range tests {
 		t.Run("", func(t *testing.T) {
-			f, err := ioutil.TempFile("", "calens-test-")
+			f, err := os.CreateTemp("", "calens-test-")
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			defer os.Remove(f.Name())
+			defer func() {
+				_ = os.Remove(f.Name())
+			}()
 
 			_, err = f.Write([]byte(test.Data))
 			if err != nil {
@@ -183,13 +180,13 @@ func TestReadReleases(t *testing.T) {
 	dir := t.TempDir()
 	releases := []testData{
 		{Date: nil, FolderName: "unreleased", Version: "unreleased"},
-		{Date: ptrTime(time.Date(2023, time.November, 12, 0, 0, 0, 0, time.UTC)), FolderName: "2.0.0-rc.1+build.12345_2023-11-12", Version: "2.0.0-rc.1+build.12345"},
-		{Date: ptrTime(time.Date(2023, time.November, 10, 0, 0, 0, 0, time.UTC)), FolderName: "0.0.1-rc.1_2023-11-10", Version: "0.0.1-rc.1"},
-		{Date: ptrTime(time.Date(2023, time.November, 10, 0, 0, 0, 0, time.UTC)), FolderName: "1.0.1_2023-11-10", Version: "1.0.1"},
-		{Date: ptrTime(time.Date(2023, time.November, 9, 0, 0, 0, 0, time.UTC)), FolderName: "4.0.0_2023-11-09", Version: "4.0.0"},
-		{Date: ptrTime(time.Date(2023, time.November, 8, 0, 0, 0, 0, time.UTC)), FolderName: "1.0.2-alpha.10_2023-11-08", Version: "1.0.2-alpha.10"},
-		{Date: ptrTime(time.Date(2023, time.September, 7, 0, 0, 0, 0, time.UTC)), FolderName: "1.0.0_2023-09-07", Version: "1.0.0"},
-		{Date: ptrTime(time.Date(2023, time.May, 1, 0, 0, 0, 0, time.UTC)), FolderName: "12.10.21_2023-05-01", Version: "12.10.21"},
+		{Date: new(time.Date(2023, time.November, 12, 0, 0, 0, 0, time.UTC)), FolderName: "2.0.0-rc.1+build.12345_2023-11-12", Version: "2.0.0-rc.1+build.12345"},
+		{Date: new(time.Date(2023, time.November, 10, 0, 0, 0, 0, time.UTC)), FolderName: "0.0.1-rc.1_2023-11-10", Version: "0.0.1-rc.1"},
+		{Date: new(time.Date(2023, time.November, 10, 0, 0, 0, 0, time.UTC)), FolderName: "1.0.1_2023-11-10", Version: "1.0.1"},
+		{Date: new(time.Date(2023, time.November, 9, 0, 0, 0, 0, time.UTC)), FolderName: "4.0.0_2023-11-09", Version: "4.0.0"},
+		{Date: new(time.Date(2023, time.November, 8, 0, 0, 0, 0, time.UTC)), FolderName: "1.0.2-alpha.10_2023-11-08", Version: "1.0.2-alpha.10"},
+		{Date: new(time.Date(2023, time.September, 7, 0, 0, 0, 0, time.UTC)), FolderName: "1.0.0_2023-09-07", Version: "1.0.0"},
+		{Date: new(time.Date(2023, time.May, 1, 0, 0, 0, 0, time.UTC)), FolderName: "12.10.21_2023-05-01", Version: "12.10.21"},
 	}
 	for _, release := range releases {
 		err := os.Mkdir(filepath.Join(dir, release.FolderName), 0750)

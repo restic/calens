@@ -1,10 +1,11 @@
+// Command calens generates the changelog for restic releases.
 package main
 
 import (
 	"bufio"
 	"errors"
 	"fmt"
-	"io/ioutil"
+	"maps"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -36,7 +37,7 @@ func init() {
 	pflag.Parse()
 }
 
-func die(msg string, args ...interface{}) {
+func die(msg string, args ...any) {
 	if !strings.HasSuffix(msg, "\\n") {
 		msg += "\n"
 	}
@@ -506,16 +507,14 @@ var helperFuncs = template.FuncMap{
 }
 
 func main() {
-	buf, err := ioutil.ReadFile(opts.TemplateFile)
+	buf, err := os.ReadFile(opts.TemplateFile)
 	if err != nil {
 		die("unable to read template from %v: %v", opts.TemplateFile, err)
 	}
 
 	funcMap := sprig.GenericFuncMap()
 
-	for i, m := range helperFuncs {
-		funcMap[i] = m
-	}
+	maps.Copy(funcMap, helperFuncs)
 
 	templ, err := template.New("").Funcs(funcMap).Parse(string(buf))
 
