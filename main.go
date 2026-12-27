@@ -107,7 +107,15 @@ func compareReleases(a, b Release) int {
 	if c := b.Date.Compare(*a.Date); c != 0 {
 		return c
 	}
-	return strings.Compare(a.Version, b.Version)
+	v1, err := semver.NewVersion(a.Version)
+	if err != nil {
+		die("unable to parse version", err)
+	}
+	v2, err := semver.NewVersion(b.Version)
+	if err != nil {
+		die("unable to parse version", err)
+	}
+	return v2.Compare(v1)
 }
 
 var versionRegex = regexp.MustCompile(`^([^_]+)(?:_(\d{4}-\d{2}-\d{2}))?$`)
