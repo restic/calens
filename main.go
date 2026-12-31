@@ -15,6 +15,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"text/template"
 
@@ -460,7 +461,7 @@ func wrapIndent(text string, width, indent int) (result string, err error) {
 			spaceLen = 1
 		}
 
-		if cl+spaceLen+len(sc.Text()) > width {
+		if cl > 0 && cl+spaceLen+len(sc.Text()) > width {
 			result += "\n"
 			result += strings.Repeat(" ", indent)
 			cl = 0
@@ -483,8 +484,8 @@ func capitalize(text string) string {
 		return text
 	}
 
-	first, rest := text[0:1], text[1:]
-	return strings.ToUpper(first) + rest
+	_, size := utf8.DecodeRuneInString(text)
+	return strings.ToUpper(text[:size]) + text[size:]
 }
 
 var helperFuncs = template.FuncMap{
