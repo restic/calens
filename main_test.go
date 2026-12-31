@@ -216,6 +216,7 @@ func TestWrapIndent(t *testing.T) {
 		Out    string
 	}{
 		{"Example string", 80, 4, "Example string"},
+		{"longword next", 4, 2, "longword\n  next"},
 		{"Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.", 70, 3, "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do\n   eiusmod tempor incididunt ut labore et dolore magna aliqua."},
 		{"Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.", 55, 2, "Lorem ipsum dolor sit amet, consectetur adipiscing\n  elit, sed do eiusmod tempor incididunt ut labore et\n  dolore magna aliqua."},
 		{"```\nexample\n   with\n       random spaces\n```", 10, 3, "```\n   example\n      with\n          random spaces\n   ```"},
@@ -232,5 +233,11 @@ func TestWrapIndent(t *testing.T) {
 				t.Error(diff)
 			}
 		})
+	}
+}
+
+func TestCapitalize(t *testing.T) {
+	if got := capitalize("über"); got != "Über" {
+		t.Errorf("capitalize(%q) = %q, want %q", "über", got, "Über")
 	}
 }
